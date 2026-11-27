@@ -101,22 +101,70 @@ const interviewQuestions = [
 
 function getCareerReply(question, lang) {
   const q = question.toLowerCase();
-  if (/resume|cv|ರೆಸ್ಯೂಮ್|रिज़्यूमे|ரெஸ்யூம்|రెజ్యూమే/.test(q)) {
-    return "Keep your resume to one page if you are a fresher. Add your education, technical skills, two or three projects, internship experience and measurable outcomes. Use clear action verbs, check spelling, and tailor the skills to each job description.";
+
+  // Each response is written in the language selected by the user.
+  // This prototype uses local response templates, not live AI translation.
+  const replies = {
+    "en-IN": {
+      resume: "Keep your resume to one page if you are a fresher. Add your education, technical skills, two or three projects, internship experience and measurable outcomes. Use clear action verbs, check spelling, and tailor the skills to each job description.",
+      interview: "Prepare a 60-second introduction, revise your project thoroughly, practise core programming and SQL questions, and use the STAR method for behavioural questions. Record yourself answering aloud and improve one thing each time.",
+      skills: "Start with one programming language, data structures and algorithms, SQL, Git and basic web development. Build two small projects that you can explain clearly. Practise consistently and focus on understanding rather than memorising.",
+      job: "For an entry-level software developer role, follow this plan: strengthen Java or Python fundamentals, practise arrays and strings, learn SQL and Git, and build a project you can demonstrate. Apply to internships and fresher roles, and practise explaining your code in simple language.",
+      hello: "Hello! Tell me your course, skills and the kind of role you want. I can suggest a learning plan, help improve your resume, or start a mock interview.",
+      general: "I can help with fresher job preparation, technical skills, resume improvement and interview practice. Tell me your education, the role you want, and one skill you already know so I can suggest a practical next step."
+    },
+    "kn-IN": {
+      resume: "ನೀವು ಹೊಸಬರಾಗಿದ್ದರೆ ನಿಮ್ಮ ರೆಸ್ಯೂಮ್ ಅನ್ನು ಒಂದು ಪುಟಕ್ಕೆ ಸೀಮಿತಗೊಳಿಸಿ. ನಿಮ್ಮ ಶಿಕ್ಷಣ, ತಾಂತ್ರಿಕ ಕೌಶಲ್ಯಗಳು, ಎರಡು ಅಥವಾ ಮೂರು ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು ಮತ್ತು ಇಂಟರ್ನ್‌ಶಿಪ್ ಅನುಭವವನ್ನು ಸೇರಿಸಿ. ಸರಳವಾದ ಪದಗಳನ್ನು ಬಳಸಿ, ಕಾಗುಣಿತವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಕೆಲಸಕ್ಕೆ ತಕ್ಕಂತೆ ಕೌಶಲ್ಯಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+      interview: "ಒಂದು ನಿಮಿಷದ ಸ್ವ-ಪರಿಚಯವನ್ನು ಸಿದ್ಧಪಡಿಸಿ. ನಿಮ್ಮ ಪ್ರಾಜೆಕ್ಟ್ ಬಗ್ಗೆ ಚೆನ್ನಾಗಿ ತಿಳಿದುಕೊಳ್ಳಿ. ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಮತ್ತು SQL ಪ್ರಶ್ನೆಗಳನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ. ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ಧ್ವನಿಮುದ್ರಿಸಿ ಕೇಳಿ, ಪ್ರತಿಬಾರಿಯೂ ಒಂದು ವಿಷಯವನ್ನು ಸುಧಾರಿಸಿ.",
+      skills: "ಮೊದಲು ಒಂದು ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಭಾಷೆ, ಡೇಟಾ ಸ್ಟ್ರಕ್ಚರ್ಸ್ ಮತ್ತು ಅಲ್ಗಾರಿದಮ್ಸ್, SQL, Git ಹಾಗೂ ಮೂಲಭೂತ ವೆಬ್ ಡೆವಲಪ್‌ಮೆಂಟ್ ಕಲಿಯಿರಿ. ನೀವು ಸ್ಪಷ್ಟವಾಗಿ ವಿವರಿಸಬಹುದಾದ ಎರಡು ಸಣ್ಣ ಪ್ರಾಜೆಕ್ಟ್‌ಗಳನ್ನು ನಿರ್ಮಿಸಿ. ಕೇವಲ ಕಂಠಪಾಠ ಮಾಡುವುದಕ್ಕಿಂತ ವಿಷಯವನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಗಮನ ಕೊಡಿ.",
+      job: "ಸಾಫ್ಟ್‌ವೇರ್ ಡೆವಲಪರ್ ಕೆಲಸಕ್ಕೆ ತಯಾರಾಗಲು Java ಅಥವಾ Python ಮೂಲಭೂತ ವಿಷಯಗಳನ್ನು ಬಲಪಡಿಸಿ. Arrays ಮತ್ತು Strings ಅಭ್ಯಾಸ ಮಾಡಿ, SQL ಮತ್ತು Git ಕಲಿಯಿರಿ ಹಾಗೂ ಪ್ರದರ್ಶಿಸಬಹುದಾದ ಒಂದು ಪ್ರಾಜೆಕ್ಟ್ ನಿರ್ಮಿಸಿ. ಇಂಟರ್ನ್‌ಶಿಪ್ ಮತ್ತು ಹೊಸಬರ ಹುದ್ದೆಗಳಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ. ನಿಮ್ಮ ಕೋಡ್ ಅನ್ನು ಸರಳ ಭಾಷೆಯಲ್ಲಿ ವಿವರಿಸುವುದನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿ.",
+      hello: "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಕೋರ್ಸ್, ಕೌಶಲ್ಯಗಳು ಮತ್ತು ನಿಮಗೆ ಬೇಕಾದ ಕೆಲಸದ ಬಗ್ಗೆ ತಿಳಿಸಿ. ಕಲಿಕೆಯ ಯೋಜನೆ ರೂಪಿಸಲು, ರೆಸ್ಯೂಮ್ ಸುಧಾರಿಸಲು ಅಥವಾ ಅಣಕು ಸಂದರ್ಶನ ಪ್ರಾರಂಭಿಸಲು ನಾನು ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.",
+      general: "ಹೊಸಬರ ಉದ್ಯೋಗ ತಯಾರಿ, ತಾಂತ್ರಿಕ ಕೌಶಲ್ಯಗಳು, ರೆಸ್ಯೂಮ್ ಸುಧಾರಣೆ ಮತ್ತು ಸಂದರ್ಶನ ಅಭ್ಯಾಸದಲ್ಲಿ ನಾನು ಸಹಾಯ ಮಾಡಬಹುದು. ನಿಮ್ಮ ಶಿಕ್ಷಣ, ನಿಮಗೆ ಬೇಕಾದ ಹುದ್ದೆ ಮತ್ತು ಈಗಾಗಲೇ ತಿಳಿದಿರುವ ಒಂದು ಕೌಶಲ್ಯದ ಬಗ್ಗೆ ತಿಳಿಸಿ. ಮುಂದಿನ ಪ್ರಾಯೋಗಿಕ ಹೆಜ್ಜೆಯನ್ನು ಸೂಚಿಸುತ್ತೇನೆ."
+    },
+    "hi-IN": {
+      resume: "यदि आप फ्रेशर हैं, तो अपना रिज़्यूमे एक पेज का रखें। इसमें शिक्षा, तकनीकी कौशल, दो या तीन प्रोजेक्ट और इंटर्नशिप का अनुभव शामिल करें। स्पष्ट शब्दों का उपयोग करें, वर्तनी जाँचें और हर नौकरी के विवरण के अनुसार कौशल चुनें।",
+      interview: "एक मिनट का परिचय तैयार करें। अपने प्रोजेक्ट को अच्छी तरह समझें। प्रोग्रामिंग और SQL के मुख्य प्रश्नों का अभ्यास करें। अपने जवाब रिकॉर्ड करें और हर बार एक चीज़ बेहतर बनाने की कोशिश करें।",
+      skills: "एक प्रोग्रामिंग भाषा, डेटा स्ट्रक्चर और एल्गोरिदम, SQL, Git और बुनियादी वेब डेवलपमेंट से शुरुआत करें। ऐसे दो छोटे प्रोजेक्ट बनाएँ जिन्हें आप स्पष्ट रूप से समझा सकें। रटने के बजाय समझने पर ध्यान दें और नियमित अभ्यास करें।",
+      job: "सॉफ्टवेयर डेवलपर की शुरुआती नौकरी के लिए Java या Python की बुनियाद मजबूत करें। Arrays और Strings का अभ्यास करें, SQL और Git सीखें और ऐसा प्रोजेक्ट बनाएँ जिसे आप दिखा सकें। इंटर्नशिप और फ्रेशर पदों के लिए आवेदन करें तथा अपना कोड सरल भाषा में समझाने का अभ्यास करें।",
+      hello: "नमस्ते! अपना कोर्स, कौशल और जिस तरह की नौकरी आप चाहते हैं, उसके बारे में बताइए। मैं सीखने की योजना बनाने, रिज़्यूमे सुधारने या मॉक इंटरव्यू शुरू करने में मदद कर सकता हूँ।",
+      general: "मैं फ्रेशर नौकरी की तैयारी, तकनीकी कौशल, रिज़्यूमे सुधार और इंटरव्यू अभ्यास में मदद कर सकता हूँ। अपनी शिक्षा, इच्छित नौकरी और एक ऐसा कौशल बताइए जिसे आप पहले से जानते हैं। मैं आपको अगला व्यावहारिक कदम सुझाऊँगा।"
+    },
+    "ta-IN": {
+      resume: "நீங்கள் புதிய பட்டதாரியாக இருந்தால், உங்கள் ரெஸ்யூமை ஒரு பக்கத்திற்குள் வைத்துக்கொள்ளுங்கள். கல்வி, தொழில்நுட்பத் திறன்கள், இரண்டு அல்லது மூன்று திட்டங்கள் மற்றும் பயிற்சி அனுபவத்தைச் சேர்க்கவும். எழுத்துப் பிழைகளைச் சரிபார்த்து, ஒவ்வொரு வேலைக்கும் பொருத்தமான திறன்களை குறிப்பிடுங்கள்.",
+      interview: "ஒரு நிமிட சுய அறிமுகத்தைத் தயாரிக்கவும். உங்கள் திட்டத்தை நன்றாகப் புரிந்துகொள்ளுங்கள். நிரலாக்கம் மற்றும் SQL கேள்விகளைப் பயிற்சி செய்யுங்கள். உங்கள் பதில்களைப் பதிவு செய்து கேட்டு, ஒவ்வொரு முறையும் ஒரு விஷயத்தை மேம்படுத்துங்கள்.",
+      skills: "முதலில் ஒரு நிரலாக்க மொழி, தரவு அமைப்புகள் மற்றும் அல்காரிதம்கள், SQL, Git மற்றும் அடிப்படை வலை உருவாக்கத்தைக் கற்றுக்கொள்ளுங்கள். தெளிவாக விளக்கக்கூடிய இரண்டு சிறிய திட்டங்களை உருவாக்குங்கள். மனப்பாடம் செய்வதைவிட புரிந்துகொள்வதில் கவனம் செலுத்துங்கள்.",
+      job: "தொடக்க நிலை மென்பொருள் உருவாக்குநர் பணிக்குத் தயாராக Java அல்லது Python அடிப்படைகளை வலுப்படுத்துங்கள். Arrays மற்றும் Strings பயிற்சி செய்யுங்கள், SQL மற்றும் Git கற்றுக்கொள்ளுங்கள், மேலும் விளக்கிக் காட்டக்கூடிய ஒரு திட்டத்தை உருவாக்குங்கள். பயிற்சி மற்றும் புதியவர்களுக்கான வேலைகளுக்கு விண்ணப்பித்து, உங்கள் குறியீட்டை எளிய மொழியில் விளக்கப் பழகுங்கள்.",
+      hello: "வணக்கம்! உங்கள் படிப்பு, திறன்கள் மற்றும் நீங்கள் விரும்பும் வேலை பற்றி சொல்லுங்கள். கற்றல் திட்டம் அமைக்கவும், ரெஸ்யூமை மேம்படுத்தவும் அல்லது மாதிரி நேர்காணலைத் தொடங்கவும் உதவுகிறேன்.",
+      general: "புதியவர்களுக்கான வேலைத் தயாரிப்பு, தொழில்நுட்பத் திறன்கள், ரெஸ்யூம் மேம்பாடு மற்றும் நேர்காணல் பயிற்சியில் உதவ முடியும். உங்கள் கல்வி, விரும்பும் வேலை மற்றும் ஏற்கனவே தெரிந்த ஒரு திறனைச் சொல்லுங்கள். அடுத்த நடைமுறைப் படியைப் பரிந்துரைக்கிறேன்."
+    },
+    "te-IN": {
+      resume: "మీరు ఫ్రెషర్ అయితే మీ రెజ్యూమేను ఒక పేజీకి పరిమితం చేయండి. మీ విద్య, సాంకేతిక నైపుణ్యాలు, రెండు లేదా మూడు ప్రాజెక్టులు మరియు ఇంటర్న్‌షిప్ అనుభవాన్ని చేర్చండి. అక్షరదోషాలను సరిచూసి, ప్రతి ఉద్యోగానికి తగిన నైపుణ్యాలను పేర్కొనండి.",
+      interview: "ఒక నిమిషం స్వీయ పరిచయాన్ని సిద్ధం చేసుకోండి. మీ ప్రాజెక్ట్ గురించి పూర్తిగా తెలుసుకోండి. ప్రోగ్రామింగ్ మరియు SQL ప్రశ్నలను అభ్యసించండి. మీ సమాధానాలను రికార్డ్ చేసి విని, ప్రతిసారీ ఒక విషయాన్ని మెరుగుపరచండి.",
+      skills: "ముందుగా ఒక ప్రోగ్రామింగ్ భాష, డేటా స్ట్రక్చర్స్ మరియు అల్గారిథమ్స్, SQL, Git మరియు ప్రాథమిక వెబ్ డెవలప్‌మెంట్ నేర్చుకోండి. మీరు స్పష్టంగా వివరించగల రెండు చిన్న ప్రాజెక్టులను రూపొందించండి. కంఠస్థం చేయడం కంటే అర్థం చేసుకోవడంపై దృష్టి పెట్టండి.",
+      job: "ప్రారంభ స్థాయి సాఫ్ట్‌వేర్ డెవలపర్ ఉద్యోగానికి Java లేదా Python పునాదులను బలపరచండి. Arrays మరియు Strings అభ్యసించండి, SQL మరియు Git నేర్చుకోండి, ప్రదర్శించగల ఒక ప్రాజెక్ట్ రూపొందించండి. ఇంటర్న్‌షిప్‌లు మరియు ఫ్రెషర్ ఉద్యోగాలకు దరఖాస్తు చేసి, మీ కోడ్‌ను సరళమైన భాషలో వివరించడం అభ్యసించండి.",
+      hello: "నమస్కారం! మీ కోర్సు, నైపుణ్యాలు మరియు మీరు కోరుకునే ఉద్యోగం గురించి చెప్పండి. నేర్చుకునే ప్రణాళిక రూపొందించడంలో, రెజ్యూమే మెరుగుపరచడంలో లేదా మాక్ ఇంటర్వ్యూ ప్రారంభించడంలో సహాయం చేస్తాను.",
+      general: "ఫ్రెషర్ ఉద్యోగాల సిద్ధత, సాంకేతిక నైపుణ్యాలు, రెజ్యూమే మెరుగుదల మరియు ఇంటర్వ్యూ అభ్యాసంలో సహాయం చేయగలను. మీ విద్య, మీరు కోరుకునే ఉద్యోగం మరియు మీకు ఇప్పటికే తెలిసిన ఒక నైపుణ్యం గురించి చెప్పండి. తదుపరి ఆచరణాత్మక అడుగును సూచిస్తాను."
+    }
+  };
+
+  const response = replies[lang] || replies["en-IN"];
+
+  if (/resume|cv|ರೆಸ್ಯೂಮ್|ರಿಸ್ಯೂಮ್|रिज़्यूमे|ரெஸ்யூம்|రెజ్యూమే/.test(q)) {
+    return response.resume;
   }
-  if (/interview|ಸಂದರ್ಶನ|इंटरव्यू|நேர்காணல்|ఇంటర్వ్యూ/.test(q)) {
-    return "Prepare a 60-second introduction, revise your project thoroughly, practise core programming and SQL questions, and use the STAR method for behavioural questions. Record yourself answering aloud and improve one thing each time.";
+  if (/interview|ಸಂದರ್ಶನ|ಇಂಟರ್ವ್ಯೂ|इंटरव्यू|நேர்காணல்|ఇంటర్వ్యూ/.test(q)) {
+    return response.interview;
   }
-  if (/skill|learn|ಕೌಶಲ್ಯ|कौशल|திறன்|నైపుణ్య/.test(q)) {
-    return "Start with one programming language, data structures and algorithms, SQL, Git and basic web development. Build two small projects that you can explain clearly. Practise consistently and focus on understanding rather than memorising.";
+  if (/skill|learn|ಕೌಶಲ್ಯ|ಕಲಿಯ|कौशल|सीख|திறன்|கற்க|నైపుణ్య|నేర్చ/.test(q)) {
+    return response.skills;
   }
-  if (/software|developer|job|ನೌಕರಿ|ಕೆಲಸ|नौकरी|வேலை|ఉద్యోగ/.test(q)) {
-    return "For an entry-level software developer role, follow this plan: strengthen Java or Python fundamentals, practise arrays and strings, learn SQL and Git, and build a project you can demonstrate. Apply to internships and fresher roles, and practise explaining your code in simple language.";
+  if (/software|developer|job|ನೌಕರಿ|ಕೆಲಸ|ಕೆಲಸಕ್ಕೆ|नौकरी|வேலை|ఉద్యోగ/.test(q)) {
+    return response.job;
   }
   if (/hello|hi|ನಮಸ್ಕಾರ|नमस्ते|வணக்கம்|నమస్కారం/.test(q)) {
-    return "Hello! Tell me your course, skills and the kind of role you want. I can suggest a learning plan, help improve your resume, or start a mock interview.";
+    return response.hello;
   }
-  return "I can help with fresher job preparation, technical skills, resume improvement and interview practice. Tell me your education, the role you want, and one skill you already know so I can suggest a practical next step.";
+  return response.general;
 }
 
 function evaluateInterviewAnswer(question, answer) {
@@ -161,6 +209,8 @@ function App() {
   const [interviewFeedback, setInterviewFeedback] = useState("");
   const [interviewStarted, setInterviewStarted] = useState(false);
   const recognitionRef = useRef(null);
+  const audioRef = useRef(null);
+  const audioUrlRef = useRef(null);
   const t = copy[language];
 
   useEffect(() => {
@@ -172,20 +222,61 @@ function App() {
 
   useEffect(() => () => {
     if (recognitionRef.current) recognitionRef.current.stop();
-    window.speechSynthesis?.cancel();
+    if (audioRef.current) audioRef.current.pause();
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
   }, []);
 
-  function speak(text) {
-    if (!("speechSynthesis" in window)) {
-      setStatus("Spoken playback is not supported in this browser.");
-      return;
+  async function speak(text) {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language;
-    utterance.rate = 0.94;
-    window.speechSynthesis.speak(utterance);
-    setStatus("Speaking the response");
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
+
+    setStatus("Generating spoken response...");
+    try {
+      const response = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, languageCode: language })
+      });
+
+      if (!response.ok) {
+        let message = "Could not generate speech.";
+        try {
+          const data = await response.json();
+          if (data?.error) message = data.error;
+        } catch {
+          // Keep the generic message if the server did not return JSON.
+        }
+        throw new Error(message);
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      audioUrlRef.current = audioUrl;
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => {
+        if (audioUrlRef.current === audioUrl) {
+          URL.revokeObjectURL(audioUrl);
+          audioUrlRef.current = null;
+          audioRef.current = null;
+        }
+        setStatus("Ready when you are");
+      };
+      audio.onerror = () => {
+        setStatus("Audio playback failed. Please try Play response again.");
+      };
+      await audio.play();
+      setStatus("Speaking the response");
+    } catch (error) {
+      console.error("VoiceSathi speech playback error:", error);
+      setStatus(error.message || "Speech playback failed. Check that the TTS server is running.");
+    }
   }
 
   function startListening() {
@@ -244,7 +335,7 @@ function App() {
       setInput("");
       setStatus("Interview answer reviewed");
       setInterviewStarted(false);
-      window.speechSynthesis?.cancel();
+      if (audioRef.current) audioRef.current.pause();
       return;
     }
 

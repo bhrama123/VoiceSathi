@@ -5,7 +5,21 @@ import { EdgeTTS } from "node-edge-tts";
 const app = express();
 const PORT = Number(process.env.PORT || 5001);
 
+// Enable JSON requests
 app.use(express.json({ limit: "32kb" }));
+
+// Allow frontend requests from Vercel and local development
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 
 // Microsoft Edge Neural voices
 const voices = {
@@ -31,6 +45,7 @@ const voices = {
   }
 };
 
+// Health check
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
@@ -38,6 +53,7 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
+// Text-to-speech API
 app.post("/api/tts", async (req, res) => {
   const { text, languageCode } = req.body ?? {};
 
@@ -101,6 +117,7 @@ app.post("/api/tts", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`VoiceSathi TTS server running at http://localhost:${PORT}`);
+// Start server
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`VoiceSathi TTS server running on port ${PORT}`);
 });
